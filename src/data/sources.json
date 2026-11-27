@@ -1,0 +1,11 @@
+[
+  { "id": "ssw", "name": "SSW Blog", "platform": "ssw", "url": "https://www.ssw.com.au", "owner": "SSW", "enabled": true },
+  { "id": "priya-natarajan", "name": "Priya Natarajan", "platform": "blog", "url": "https://priyanatarajan.dev", "owner": "Priya Natarajan", "peopleUrl": "https://www.ssw.com.au/people/", "enabled": true },
+  { "id": "liam-oconnor", "name": "Liam O'Connor", "platform": "blog", "url": "https://liamoconnor.io", "owner": "Liam O'Connor", "peopleUrl": "https://www.ssw.com.au/people/", "enabled": true },
+  { "id": "tom-becker", "name": "Tom Becker", "platform": "blog", "url": "https://tombecker.net", "owner": "Tom Becker", "peopleUrl": "https://www.ssw.com.au/people/", "enabled": true },
+  { "id": "ssw-tv", "name": "SSW TV", "platform": "youtube", "url": "https://www.youtube.com/@SSWTV", "owner": "SSW", "enabled": true },
+  { "id": "mia-chen-yt", "name": "Dev Shorts with Mia Chen", "platform": "youtube", "url": "https://www.youtube.com/@devshortsmia", "owner": "Mia Chen", "peopleUrl": "https://www.ssw.com.au/people/", "enabled": true },
+  { "id": "ssw-x", "name": "@SSW_TV", "platform": "x", "url": "https://x.com/SSW_TV", "owner": "SSW", "enabled": true },
+  { "id": "ssw-instagram", "name": "@sswcomau", "platform": "instagram", "url": "https://www.instagram.com/sswcomau", "owner": "SSW", "enabled": true },
+  { "id": "ssw-linkedin", "name": "SSW", "platform": "linkedin", "url": "https://www.linkedin.com/company/ssw", "owner": "SSW", "enabled": true }
+]

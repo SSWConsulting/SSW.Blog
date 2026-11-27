@@ -1,0 +1,26 @@
+---
+import type { Platform } from "../lib/feed";
+
+interface Props {
+  platform: Platform;
+}
+
+const { platform } = Astro.props;
+
+const paths: Record<Platform, string> = {
+  ssw: "M4 4h16v16H4z",
+  blog: "M5 4h14v16H5zM8 8h8M8 12h8M8 16h5",
+  youtube: "M3 7.5C3 6 4 5 5.5 5h13C20 5 21 6 21 7.5v9c0 1.5-1 2.5-2.5 2.5h-13C4 19 3 18 3 16.5zM10 9v6l5-3z",
+  x: "M5 4l14 16M19 4L5 20",
+  instagram: "M4 8a4 4 0 014-4h8a4 4 0 014 4v8a4 4 0 01-4 4H8a4 4 0 01-4-4zM12 9a3 3 0 100 6 3 3 0 000-6zM17 7h.01",
+  linkedin: "M4 4h16v16H4zM8 10v6M8 7v.01M12 16v-6M12 13a2 2 0 014 0v3",
+};
+---
+
+<svg class="icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+  <path d={paths[platform]} />
+</svg>
+
+<style>
+  .icon { flex: none; }
+</style>

@@ -1,0 +1,120 @@
+---
+import { getCollection, render } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import { formatDate } from "../../lib/feed";
+
+export async function getStaticPaths() {
+  const articles = await getCollection("articles");
+  return articles.map((article) => ({ params: { slug: article.id }, props: { article } }));
+}
+
+const { article } = Astro.props;
+const { Content } = await render(article);
+const { title, author, summary, publishedAt, cover } = article.data;
+const home = import.meta.env.BASE_URL;
+---
+
+<Base title={`${title} | SSW Blog`} description={summary}>
+  <article class="article">
+    <a class="back" href={home}><span aria-hidden="true">←</span> SSW Blog</a>
+
+    <header>
+      <h1>{title}</h1>
+      <p class="byline">
+        <span>{author}</span>
+        <span aria-hidden="true">·</span>
+        <time datetime={publishedAt.toISOString()}>{formatDate(publishedAt.toISOString())}</time>
+      </p>
+    </header>
+
+    {
+      cover && (
+        <figure class="cover">
+          <div class="cover-image" role="img" aria-label={cover.alt} />
+          {cover.caption && <figcaption>{cover.caption}</figcaption>}
+        </figure>
+      )
+    }
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    <footer class="end">
+      <a href={home}><span aria-hidden="true">←</span> Back to all posts</a>
+    </footer>
+  </article>
+</Base>
+
+<style>
+  .article { max-width: 680px; margin: 0 auto; padding-top: 32px; }
+
+  .back, .end a {
+    font-size: var(--font-size-sm);
+    color: var(--text-muted);
+    text-decoration: none;
+  }
+
+  .back:hover, .end a:hover { color: var(--ssw-red); }
+
+  h1 {
+    margin: 24px 0 12px;
+    font-size: var(--font-size-h2);
+    line-height: var(--line-height-h2);
+    font-weight: var(--font-weight-bold);
+    letter-spacing: var(--letter-spacing-h1);
+    text-wrap: balance;
+  }
+
+  @media (min-width: 768px) {
+    h1 { font-size: var(--font-size-h1); line-height: var(--line-height-h1); }
+  }
+
+  .byline {
+    display: flex;
+    gap: 6px;
+    margin: 0;
+    font-size: var(--font-size-sm);
+    color: var(--text-muted);
+  }
+
+  .cover { margin: 32px 0 0; }
+
+  .cover-image {
+    aspect-ratio: 16 / 9;
+    border-radius: var(--radius-lg);
+    background: var(--fill-weak);
+  }
+
+  figcaption {
+    margin-top: 8px;
+    font-size: var(--font-size-xs);
+    color: var(--text-muted);
+  }
+
+  .prose {
+    margin-top: 32px;
+    font-size: var(--font-size-lg);
+    line-height: 1.7;
+  }
+
+  .prose :global(h2) {
+    margin: 40px 0 8px;
+    font-size: var(--font-size-h4);
+    line-height: var(--line-height-h4);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .prose :global(p), .prose :global(ul) { margin: 0 0 20px; }
+
+  .prose :global(li) { margin-bottom: 6px; }
+
+  .prose :global(blockquote) {
+    margin: 32px 0;
+    padding-left: 20px;
+    border-left: 3px solid var(--ssw-red);
+    color: var(--text-muted);
+  }
+
+  .end { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--line); }
+</style>

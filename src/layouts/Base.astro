@@ -1,0 +1,33 @@
+---
+import "@sswconsulting/design-system/styles.css";
+import "../styles/global.css";
+import Header from "../components/Header";
+import menu from "../data/menu.json";
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const { title, description = "What SSW people are writing, recording and sharing." } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" />
+  </head>
+  <body>
+    <div class="site-header">
+      <Header client:load menuGroups={menu.menuGroups as any} />
+    </div>
+    <main class="container">
+      <slot />
+    </main>
+  </body>
+</html>

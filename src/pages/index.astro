@@ -1,0 +1,261 @@
+---
+import Base from "../layouts/Base.astro";
+import FeedRow from "../components/FeedRow.astro";
+import SourceList from "../components/SourceList.astro";
+import { activeSources, feed } from "../lib/feed";
+
+const filters = [
+  { value: "all", label: "All" },
+  { value: "article", label: "Articles" },
+  { value: "video", label: "Videos" },
+  { value: "social", label: "Social" },
+];
+
+const counts = Object.fromEntries(activeSources.map((s) => [s.id, feed.filter((i) => i.sourceId === s.id).length]));
+const sourceNames = Object.fromEntries(activeSources.map((s) => [s.id, s.name]));
+---
+
+<Base title="SSW Blog">
+  <header class="intro">
+    <h1>SSW Blog</h1>
+    <p class="muted">What SSW people are writing, recording and sharing.</p>
+  </header>
+
+  <div class="layout">
+    <section aria-labelledby="feed-heading">
+      <h2 id="feed-heading" class="visually-hidden">Latest posts</h2>
+
+      <div class="toolbar">
+        <nav class="filters" aria-label="Filter by type">
+          {filters.map((f) => <a href={f.value === "all" ? "./" : `?type=${f.value}`} data-type-link={f.value}>{f.label}</a>)}
+        </nav>
+
+        <details class="browse">
+          <summary>Sources <span class="muted">({activeSources.length})</span></summary>
+          <div class="browse-panel">
+            <SourceList sources={activeSources} counts={counts} />
+          </div>
+        </details>
+      </div>
+
+      <p class="active-source" hidden>
+        Showing posts from <strong data-active-name></strong>
+        <a href="./" data-clear-source>Clear</a>
+      </p>
+
+      <ol class="feed" data-feed>
+        {feed.map((item) => <FeedRow item={item} />)}
+      </ol>
+
+      <div class="empty" data-empty hidden>
+        <p><strong>No posts match this view.</strong></p>
+        <p class="muted">This source hasn't published anything recently. <a href="./">Show all posts</a></p>
+      </div>
+
+      <button type="button" class="more" data-more hidden>Load more</button>
+      <p class="visually-hidden" aria-live="polite" data-status></p>
+    </section>
+
+    <aside class="sidebar" aria-labelledby="sources-heading">
+      <h2 id="sources-heading">Sources</h2>
+      <SourceList sources={activeSources} counts={counts} />
+    </aside>
+  </div>
+</Base>
+
+<script is:inline type="application/json" id="source-names" set:html={JSON.stringify(sourceNames)} />
+
+<script>
+  const PAGE_SIZE = 10;
+  const names: Record<string, string> = JSON.parse(document.getElementById("source-names")!.textContent!);
+  const rows = [...document.querySelectorAll<HTMLElement>("[data-feed] > li")];
+  const more = document.querySelector<HTMLButtonElement>("[data-more]")!;
+  const empty = document.querySelector<HTMLElement>("[data-empty]")!;
+  const status = document.querySelector<HTMLElement>("[data-status]")!;
+  const activeSource = document.querySelector<HTMLElement>(".active-source")!;
+  let limit = PAGE_SIZE;
+
+  function render() {
+    const params = new URLSearchParams(location.search);
+    const type = params.get("type") ?? "all";
+    const source = params.get("source");
+    const matches = rows.filter(
+      (row) => (type === "all" || row.dataset.type === type) && (!source || row.dataset.source === source),
+    );
+
+    rows.forEach((row) => (row.hidden = true));
+    matches.slice(0, limit).forEach((row) => (row.hidden = false));
+
+    more.hidden = matches.length <= limit;
+    empty.hidden = matches.length > 0;
+    activeSource.hidden = !source;
+    activeSource.querySelector("[data-active-name]")!.textContent = source ? names[source] : "";
+    status.textContent = `${matches.length} posts`;
+
+    document.querySelectorAll<HTMLAnchorElement>("[data-type-link]").forEach((a) => {
+      a.setAttribute("aria-current", String(a.dataset.typeLink === type));
+    });
+    document.querySelectorAll<HTMLAnchorElement>("[data-source-link]").forEach((a) => {
+      a.setAttribute("aria-current", String(a.dataset.sourceLink === source));
+    });
+  }
+
+  function navigate(update: (params: URLSearchParams) => void) {
+    const params = new URLSearchParams(location.search);
+    update(params);
+    limit = PAGE_SIZE;
+    const query = params.toString();
+    history.pushState(null, "", query ? `?${query}` : location.pathname);
+    render();
+  }
+
+  document.addEventListener("click", (event) => {
+    const link = (event.target as Element).closest<HTMLAnchorElement>("[data-type-link], [data-source-link], [data-clear-source]");
+    if (!link) return;
+    event.preventDefault();
+    navigate((params) => {
+      if (link.dataset.typeLink) {
+        link.dataset.typeLink === "all" ? params.delete("type") : params.set("type", link.dataset.typeLink);
+      } else if (link.dataset.sourceLink && params.get("source") !== link.dataset.sourceLink) {
+        params.set("source", link.dataset.sourceLink);
+      } else {
+        params.delete("source");
+      }
+    });
+    link.closest("details")?.removeAttribute("open");
+  });
+
+  more.addEventListener("click", () => {
+    limit += PAGE_SIZE;
+    render();
+  });
+
+  addEventListener("popstate", render);
+  render();
+</script>
+
+<style>
+  .intro { padding: 40px 0 24px; }
+
+  .intro h1 {
+    margin: 0;
+    font-family: var(--font-family-heading);
+    font-size: 32px;
+    line-height: 40px;
+    font-weight: var(--font-weight-bold);
+    letter-spacing: var(--letter-spacing-h1);
+  }
+
+  .intro p { margin: 4px 0 0; }
+
+  .layout {
+    display: grid;
+    gap: 64px;
+  }
+
+  @media (min-width: 1024px) {
+    .intro h1 { font-size: var(--font-size-h1); line-height: var(--line-height-h1); }
+    .layout { grid-template-columns: minmax(0, 1fr) 280px; }
+  }
+
+  .toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .filters { display: flex; gap: 20px; overflow-x: auto; }
+
+  .filters a {
+    padding: 10px 0;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    color: var(--text-muted);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .filters a:hover { color: var(--text); }
+
+  .filters a[aria-current="true"] { color: var(--text); border-color: var(--ssw-red); }
+
+  .browse { position: relative; }
+
+  .browse summary {
+    cursor: pointer;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    padding: 10px 0;
+    list-style: none;
+  }
+
+  .browse summary::after { content: " ▾"; color: var(--text-muted); }
+
+  .browse[open] summary::after { content: " ▴"; }
+
+  .browse-panel {
+    position: absolute;
+    right: 0;
+    top: 100%;
+    z-index: 10;
+    width: min(320px, calc(100vw - 32px));
+    max-height: 60vh;
+    overflow-y: auto;
+    padding: 4px 16px;
+    background: var(--popover);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-overlay);
+  }
+
+  @media (min-width: 1024px) {
+    .browse { display: none; }
+  }
+
+  .sidebar { display: none; }
+
+  @media (min-width: 1024px) {
+    .sidebar { display: block; padding-top: 2px; }
+  }
+
+  .sidebar h2 {
+    margin: 0;
+    padding: 10px 0;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .active-source {
+    margin: 16px 0 0;
+    font-size: var(--font-size-sm);
+  }
+
+  .active-source a { margin-left: 8px; color: var(--ssw-red); }
+
+  .feed { list-style: none; margin: 0; padding: 0; }
+
+  .empty { padding: 48px 0; text-align: center; }
+
+  .empty p { margin: 4px 0; }
+
+  .more {
+    display: block;
+    margin: 32px auto 0;
+    padding: 10px 20px;
+    font: inherit;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    color: var(--text);
+    background: none;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+  }
+
+  .more:hover { border-color: var(--text); }
+</style>
