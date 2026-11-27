@@ -4,7 +4,7 @@ author: Sophie Walker
 summary: AI agents write code faster than we can read it. Here is the review routine our teams use to keep quality high without slowing down.
 publishedAt: 2026-11-26T09:00:00+11:00
 cover:
-  src: placeholder
+  src: /samples/ai-pr-checklist.jpg
   alt: A developer reviewing a pull request on two monitors
   caption: Reviewing a pull request in the Sydney office.
 ---

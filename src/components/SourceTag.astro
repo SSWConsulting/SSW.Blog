@@ -1,0 +1,32 @@
+---
+import PlatformIcon from "./PlatformIcon.astro";
+import { platformLabel, type Platform } from "../lib/feed";
+
+interface Props {
+  platform: Platform;
+}
+
+const { platform } = Astro.props;
+---
+
+<span class:list={["tag", { ssw: platform === "ssw" }]}>
+  <PlatformIcon platform={platform} size={12} />
+  {platformLabel[platform]}
+</span>
+
+<style>
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: var(--fill-weak);
+    font-size: var(--font-size-xs);
+    line-height: var(--line-height-xs);
+    font-weight: var(--font-weight-medium);
+    color: var(--text);
+  }
+
+  .ssw { color: var(--ssw-red); }
+</style>

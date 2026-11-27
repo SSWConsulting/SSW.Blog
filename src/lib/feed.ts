@@ -27,7 +27,7 @@ export interface FeedItem {
 }
 
 export const platformLabel: Record<Platform, string> = {
-  ssw: "Original articles",
+  ssw: "SSW",
   blog: "Blog",
   youtube: "YouTube",
   x: "X",
@@ -35,7 +35,18 @@ export const platformLabel: Record<Platform, string> = {
   linkedin: "LinkedIn",
 };
 
-export const activeSources = (sources as Source[]).filter((s) => s.enabled);
+export const contentTypes: { value: ContentType | "all"; label: string }[] = [
+  { value: "all", label: "All" },
+  { value: "article", label: "Articles" },
+  { value: "video", label: "Videos" },
+  { value: "social", label: "Social" },
+];
+
+const platformOrder: Platform[] = ["ssw", "blog", "youtube", "x", "instagram", "linkedin"];
+
+export const activeSources = (sources as Source[])
+  .filter((s) => s.enabled)
+  .sort((a, b) => platformOrder.indexOf(a.platform) - platformOrder.indexOf(b.platform) || a.name.localeCompare(b.name));
 
 const activeIds = new Set(activeSources.map((s) => s.id));
 
@@ -45,7 +56,10 @@ export const feed = (items as FeedItem[])
 
 export const sourceById = (id: string) => activeSources.find((s) => s.id === id)!;
 
-export const isInternal = (item: FeedItem) => item.url.startsWith("/");
+export const isInternal = (url: string) => url.startsWith("/");
+
+/** Prefixes a site-relative path with the deploy base. */
+export const withBase = (path: string) => `${import.meta.env.BASE_URL.replace(/\/$/, "")}${path}`;
 
 export const hostOf = (url: string) => new URL(url).hostname.replace(/^www\./, "");
 

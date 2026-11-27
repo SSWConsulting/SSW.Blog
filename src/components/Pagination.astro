@@ -1,0 +1,62 @@
+<nav class="pagination" aria-label="Pagination" data-pagination hidden>
+  <a href="?page=1" data-page-prev rel="prev">
+    <span aria-hidden="true">←</span> Previous
+  </a>
+  <ol data-page-list></ol>
+  <a href="?page=2" data-page-next rel="next">
+    Next <span aria-hidden="true">→</span>
+  </a>
+</nav>
+
+<style>
+  .pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 40px;
+    font-size: var(--font-size-sm);
+  }
+
+  .pagination[hidden] { display: none; }
+
+  ol {
+    display: flex;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text);
+    text-decoration: none;
+    font-weight: var(--font-weight-medium);
+  }
+
+  [data-page-prev], [data-page-next] { padding: 8px 4px; }
+
+  [data-page-prev]:hover, [data-page-next]:hover { color: var(--ssw-red); }
+
+  [aria-disabled="true"] { visibility: hidden; }
+
+  ol :global(a) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: var(--font-weight-medium);
+    text-decoration: none;
+    min-width: 36px;
+    height: 36px;
+    border-radius: var(--radius-md);
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  ol :global(a:hover) { color: var(--text); background: var(--fill-weak); }
+
+  ol :global(a[aria-current="page"]) { color: var(--primary-foreground); background: var(--ssw-red); }
+</style>

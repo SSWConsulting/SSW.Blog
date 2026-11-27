@@ -1,7 +1,8 @@
 ---
 import { getCollection, render } from "astro:content";
 import Base from "../../layouts/Base.astro";
-import { formatDate } from "../../lib/feed";
+import ThemeToggle from "../../components/ThemeToggle.astro";
+import { formatDate, withBase } from "../../lib/feed";
 
 export async function getStaticPaths() {
   const articles = await getCollection("articles");
@@ -16,7 +17,10 @@ const home = import.meta.env.BASE_URL;
 
 <Base title={`${title} | SSW Blog`} description={summary}>
   <article class="article">
-    <a class="back" href={home}><span aria-hidden="true">←</span> SSW Blog</a>
+    <div class="top">
+      <a class="back" href={home}><span aria-hidden="true">←</span> SSW Blog</a>
+      <ThemeToggle />
+    </div>
 
     <header>
       <h1>{title}</h1>
@@ -30,7 +34,7 @@ const home = import.meta.env.BASE_URL;
     {
       cover && (
         <figure class="cover">
-          <div class="cover-image" role="img" aria-label={cover.alt} />
+          <img src={withBase(cover.src)} alt={cover.alt} />
           {cover.caption && <figcaption>{cover.caption}</figcaption>}
         </figure>
       )
@@ -80,8 +84,13 @@ const home = import.meta.env.BASE_URL;
 
   .cover { margin: 32px 0 0; }
 
-  .cover-image {
+  .top { display: flex; align-items: center; justify-content: space-between; }
+
+  .cover img {
+    display: block;
+    width: 100%;
     aspect-ratio: 16 / 9;
+    object-fit: cover;
     border-radius: var(--radius-lg);
     background: var(--fill-weak);
   }

@@ -1,0 +1,139 @@
+---
+import { contentTypes, platformLabel, type Source } from "../lib/feed";
+
+interface Props {
+  sources: Source[];
+}
+
+const { sources } = Astro.props;
+const groups = Map.groupBy(sources, (s) => s.platform);
+---
+
+<div class="filters">
+  <nav class="segments" aria-label="Filter by type">
+    {
+      contentTypes.map((t) => (
+        <a href={t.value === "all" ? "./" : `?type=${t.value}`} data-type-link={t.value}>
+          {t.label}
+          <span class="count" data-count={t.value} />
+        </a>
+      ))
+    }
+  </nav>
+
+  <div class="source">
+    <label class="visually-hidden" for="source-filter">Filter by source</label>
+    <select id="source-filter" data-source-select>
+      <option value="">All sources</option>
+      {
+        [...groups].map(([platform, list]) => (
+          <optgroup label={platform === "ssw" ? "SSW" : platformLabel[platform]}>
+            {list.map((s) => (
+              <option value={s.id}>{s.name}</option>
+            ))}
+          </optgroup>
+        ))
+      }
+    </select>
+    <svg class="chevron" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+      <path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+  </div>
+
+  <a class="clear" href="./" data-clear hidden>Clear filters</a>
+</div>
+
+<style>
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .segments {
+    display: flex;
+    flex: 1 1 100%;
+    padding: 3px;
+    background: var(--fill-weak);
+    border-radius: var(--radius-lg);
+  }
+
+  .segments a {
+    display: inline-flex;
+    flex: 1;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: var(--radius-md);
+    font-size: var(--font-size-sm);
+    line-height: var(--line-height-sm);
+    font-weight: var(--font-weight-medium);
+    color: var(--text-muted);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .segments a:hover { color: var(--text); }
+
+  .segments a[aria-current="page"] {
+    color: var(--text);
+    background: var(--background);
+    box-shadow: var(--shadow-raised);
+  }
+
+  .count {
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-normal);
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .segments a[aria-current="page"] .count { color: var(--ssw-red); }
+
+  .source { position: relative; flex: 1 1 auto; }
+
+  select {
+    width: 100%;
+    appearance: none;
+    padding: 8px 36px 8px 12px;
+    font: inherit;
+    font-size: var(--font-size-sm);
+    line-height: var(--line-height-sm);
+    color: var(--text);
+    background: var(--background);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+  }
+
+  select:hover { border-color: var(--input); }
+
+  select.active { border-color: var(--ssw-red); }
+
+  .chevron {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    translate: 0 -50%;
+    pointer-events: none;
+    color: var(--text-muted);
+  }
+
+  .clear {
+    font-size: var(--font-size-sm);
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  .clear:hover { color: var(--ssw-red); }
+
+  .clear[hidden] { display: none; }
+
+  @media (min-width: 768px) {
+    .segments { flex: 0 1 auto; }
+    .segments a { flex: none; }
+    .source { flex: 0 1 240px; margin-left: auto; }
+  }
+</style>

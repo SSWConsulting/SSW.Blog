@@ -4,6 +4,7 @@
   --text-muted: var(--muted-foreground);
   --line: var(--border);
   --gutter: 16px;
+  --page-max: 1312px;
 }
 
 body {
@@ -20,8 +21,15 @@ body {
   border-bottom: 1px solid var(--line);
 }
 
-.container {
-  max-width: 1200px;
+/* Align the shared header with the page content. */
+.site-header astro-island > div {
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding-inline: var(--gutter);
+}
+
+.page {
+  max-width: var(--page-max);
   margin: 0 auto;
   padding: 0 var(--gutter) 64px;
 }
