@@ -35,8 +35,10 @@ export const platformLabel: Record<Platform, string> = {
   linkedin: "LinkedIn",
 };
 
-export const contentTypes: { value: ContentType | "all"; label: string }[] = [
+/** "original" matches items published directly on SSW Blog. */
+export const typeFilters: { value: ContentType | "all" | "original"; label: string }[] = [
   { value: "all", label: "All" },
+  { value: "original", label: "Originals" },
   { value: "article", label: "Articles" },
   { value: "video", label: "Videos" },
   { value: "social", label: "Social" },

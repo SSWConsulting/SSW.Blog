@@ -1,5 +1,5 @@
 ---
-import { contentTypes, platformLabel, type Source } from "../lib/feed";
+import { typeFilters, platformLabel, type Source } from "../lib/feed";
 
 interface Props {
   sources: Source[];
@@ -12,7 +12,7 @@ const groups = Map.groupBy(sources, (s) => s.platform);
 <div class="filters">
   <nav class="segments" aria-label="Filter by type">
     {
-      contentTypes.map((t) => (
+      typeFilters.map((t) => (
         <a href={t.value === "all" ? "./" : `?type=${t.value}`} data-type-link={t.value}>
           {t.label}
           <span class="count" data-count={t.value} />
@@ -130,6 +130,11 @@ const groups = Map.groupBy(sources, (s) => s.platform);
   .clear:hover { color: var(--ssw-red); }
 
   .clear[hidden] { display: none; }
+
+  @media (max-width: 767px) {
+    .segments a { padding: 6px 8px; }
+    .count { display: none; }
+  }
 
   @media (min-width: 768px) {
     .segments { flex: 0 1 auto; }

@@ -7,9 +7,10 @@
   --page-max: 1312px;
 }
 
+/* Light mode sinks the page so white cards lift off it; dark cards are already raised. */
 body {
   margin: 0;
-  background: var(--background);
+  background: var(--background-sunken);
   color: var(--text);
   font-family: var(--font-family-body);
   font-size: var(--font-size-base);
@@ -17,7 +18,10 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+.dark body { background: var(--background); }
+
 .site-header {
+  background: var(--background);
   border-bottom: 1px solid var(--line);
 }
 

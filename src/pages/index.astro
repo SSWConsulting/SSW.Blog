@@ -68,11 +68,13 @@ const counts = Object.fromEntries(activeSources.map((s) => [s.id, feed.filter((i
   };
 
   const matchesSource = (card: HTMLElement, source: string) => !source || card.dataset.source === source;
+  const matchesType = (card: HTMLElement, type: string) =>
+    type === "all" || (type === "original" ? "original" in card.dataset : card.dataset.type === type);
 
   function render() {
     const state = readState();
     const bySource = cards.filter((card) => matchesSource(card, state.source));
-    const matches = bySource.filter((card) => state.type === "all" || card.dataset.type === state.type);
+    const matches = bySource.filter((card) => matchesType(card, state.type));
     const pages = Math.max(1, Math.ceil(matches.length / PAGE_SIZE));
     const page = Math.min(state.page, pages);
     const visible = new Set(matches.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE));
@@ -87,7 +89,7 @@ const counts = Object.fromEntries(activeSources.map((s) => [s.id, feed.filter((i
       link.href = toQuery({ ...state, type, page: 1 });
       if (type === state.type) link.setAttribute("aria-current", "page");
       else link.removeAttribute("aria-current");
-      const count = bySource.filter((card) => type === "all" || card.dataset.type === type).length;
+      const count = bySource.filter((card) => matchesType(card, type)).length;
       link.querySelector("[data-count]")!.textContent = String(count);
     });
 

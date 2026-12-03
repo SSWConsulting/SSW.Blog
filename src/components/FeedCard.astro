@@ -16,7 +16,7 @@ const linkProps = internal
   : { href: item.url, target: "_blank", rel: "noopener" };
 ---
 
-<li class="card" data-type={item.type} data-source={source.id}>
+<li class="card" data-type={item.type} data-source={source.id} data-original={internal || undefined}>
   {item.image && <img class="media" src={withBase(item.image)} alt="" loading="lazy" decoding="async" />}
   <div class="body">
     <SourceTag platform={source.platform} />
@@ -51,7 +51,7 @@ const linkProps = internal
     overflow: hidden;
     background: var(--card);
     border: 1px solid var(--line);
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-sm);
     transition: border-color 0.15s, box-shadow 0.15s;
   }
 
