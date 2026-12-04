@@ -56,6 +56,13 @@
     font-variant-numeric: tabular-nums;
   }
 
+  ol :global(li[aria-hidden]) {
+    display: grid;
+    place-items: center;
+    min-width: 24px;
+    color: var(--text-muted);
+  }
+
   ol :global(a:hover) { color: var(--text); background: var(--fill-weak); }
 
   ol :global(a[aria-current="page"]) { color: var(--primary-foreground); background: var(--ssw-red); }

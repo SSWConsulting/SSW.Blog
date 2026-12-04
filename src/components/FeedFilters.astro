@@ -141,4 +141,10 @@ const groups = Map.groupBy(sources, (s) => s.platform);
     .segments a { flex: none; }
     .source { flex: 0 1 240px; margin-left: auto; }
   }
+
+  /* The Sources sidebar takes over source filtering on wide screens. */
+  @media (min-width: 1024px) {
+    .source { display: none; }
+    .clear { margin-left: auto; }
+  }
 </style>

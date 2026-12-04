@@ -10,32 +10,35 @@ const counts = Object.fromEntries(activeSources.map((s) => [s.id, feed.filter((i
 ---
 
 <Base title="SSW Blog">
-  <h1>SSW Blog</h1>
+  <h1>Ideas and insights from the people of SSW</h1>
 
-  <section aria-labelledby="feed-heading" id="feed">
-    <h2 id="feed-heading" class="visually-hidden">Latest posts</h2>
-    <FeedFilters sources={activeSources} />
+  <div class="layout">
+    <section aria-labelledby="feed-heading" id="feed">
+      <h2 id="feed-heading" class="visually-hidden">Latest posts</h2>
+      <FeedFilters sources={activeSources} />
 
-    <ol class="grid" data-feed>
-      {feed.map((item) => <FeedCard item={item} />)}
-    </ol>
+      <ol class="grid" data-feed>
+        {feed.map((item) => <FeedCard item={item} />)}
+      </ol>
 
-    <div class="empty" data-empty hidden>
-      <p><strong>Nothing here yet</strong></p>
-      <p class="muted">This source hasn't published anything that matches. <a href="./" data-clear>Clear filters</a></p>
-    </div>
+      <div class="empty" data-empty hidden>
+        <p><strong>Nothing here yet</strong></p>
+        <p class="muted">This source hasn't published anything that matches. <a href="./" data-clear>Clear filters</a></p>
+      </div>
 
-    <Pagination />
-    <p class="visually-hidden" aria-live="polite" data-status></p>
-  </section>
+      <Pagination />
+      <p class="visually-hidden" aria-live="polite" data-status></p>
+    </section>
 
-  <SourceDirectory sources={activeSources} counts={counts} />
+    <SourceDirectory sources={activeSources} counts={counts} />
+  </div>
 </Base>
 
 <script>
   import { masonry } from "../lib/masonry";
+  import { pageWindow } from "../lib/pagination";
 
-  const PAGE_SIZE = 9;
+  const PAGE_SIZE = 10;
 
   const cards = [...document.querySelectorAll<HTMLElement>("[data-feed] > li")];
   const select = document.querySelector<HTMLSelectElement>("[data-source-select]")!;
@@ -47,8 +50,11 @@ const counts = Object.fromEntries(activeSources.map((s) => [s.id, feed.filter((i
   const prev = pagination.querySelector<HTMLAnchorElement>("[data-page-prev]")!;
   const next = pagination.querySelector<HTMLAnchorElement>("[data-page-next]")!;
 
+  // Kept in memory too, so filtering still works where the URL can't change (e.g. sandboxed previews).
+  let search = location.search;
+
   const readState = () => {
-    const params = new URLSearchParams(location.search);
+    const params = new URLSearchParams(search);
     return {
       type: params.get("type") ?? "all",
       source: params.get("source") ?? "",
@@ -64,12 +70,28 @@ const counts = Object.fromEntries(activeSources.map((s) => [s.id, feed.filter((i
     if (source) params.set("source", source);
     if (page > 1) params.set("page", String(page));
     const query = params.toString();
-    return query ? `?${query}` : location.pathname;
+    return query ? `?${query}` : "?";
   };
 
   const matchesSource = (card: HTMLElement, source: string) => !source || card.dataset.source === source;
   const matchesType = (card: HTMLElement, type: string) =>
     type === "all" || (type === "original" ? "original" in card.dataset : card.dataset.type === type);
+
+  function pageItem(state: State, page: number | null, current: number) {
+    const item = document.createElement("li");
+    if (page === null) {
+      item.textContent = "…";
+      item.setAttribute("aria-hidden", "true");
+      return item;
+    }
+    const link = document.createElement("a");
+    link.href = toQuery({ ...state, page });
+    link.textContent = String(page);
+    link.setAttribute("aria-label", `Page ${page}`);
+    if (page === current) link.setAttribute("aria-current", "page");
+    item.append(link);
+    return item;
+  }
 
   function render() {
     const state = readState();
@@ -89,35 +111,29 @@ const counts = Object.fromEntries(activeSources.map((s) => [s.id, feed.filter((i
       link.href = toQuery({ ...state, type, page: 1 });
       if (type === state.type) link.setAttribute("aria-current", "page");
       else link.removeAttribute("aria-current");
-      const count = bySource.filter((card) => matchesType(card, type)).length;
-      link.querySelector("[data-count]")!.textContent = String(count);
+      link.querySelector("[data-count]")!.textContent = String(bySource.filter((card) => matchesType(card, type)).length);
+    });
+
+    document.querySelectorAll<HTMLAnchorElement>("[data-source-link]").forEach((link) => {
+      link.setAttribute("aria-current", String(link.dataset.sourceLink === state.source));
     });
 
     select.value = state.source;
     select.classList.toggle("active", Boolean(state.source));
 
     pagination.hidden = pages < 2;
-    pageList.replaceChildren(
-      ...Array.from({ length: pages }, (_, i) => {
-        const item = document.createElement("li");
-        const link = document.createElement("a");
-        link.href = toQuery({ ...state, page: i + 1 });
-        link.textContent = String(i + 1);
-        link.dataset.page = String(i + 1);
-        link.setAttribute("aria-label", `Page ${i + 1}`);
-        if (i + 1 === page) link.setAttribute("aria-current", "page");
-        item.append(link);
-        return item;
-      }),
-    );
+    pageList.replaceChildren(...pageWindow(page, pages).map((p) => pageItem(state, p, page)));
     prev.href = toQuery({ ...state, page: page - 1 });
     next.href = toQuery({ ...state, page: page + 1 });
     prev.setAttribute("aria-disabled", String(page === 1));
     next.setAttribute("aria-disabled", String(page === pages));
   }
 
-  function go(url: string, scroll = false) {
-    history.pushState(null, "", url);
+  function go(query: string, scroll = false) {
+    search = query === "?" ? "" : query;
+    try {
+      history.pushState(null, "", query === "?" ? location.pathname : query);
+    } catch {}
     render();
     if (scroll) document.getElementById("feed")!.scrollIntoView({ behavior: "smooth" });
   }
@@ -131,34 +147,48 @@ const counts = Object.fromEntries(activeSources.map((s) => [s.id, feed.filter((i
     if (link.getAttribute("aria-disabled") === "true") return;
 
     const state = readState();
-    if (link.dataset.sourceLink) {
-      go(toQuery({ ...state, source: link.dataset.sourceLink, page: 1 }), true);
+    const source = link.dataset.sourceLink;
+    if (source) {
+      go(toQuery({ ...state, source: source === state.source ? "" : source, page: 1 }), true);
     } else if (link.hasAttribute("data-clear")) {
-      go(location.pathname);
+      go("?");
     } else {
-      go(link.href, link.closest("[data-pagination]") !== null);
+      go(link.getAttribute("href")!, link.closest("[data-pagination]") !== null);
     }
   });
 
   select.addEventListener("change", () => go(toQuery({ ...readState(), source: select.value, page: 1 })));
-  addEventListener("popstate", render);
+  addEventListener("popstate", () => {
+    search = location.search;
+    render();
+  });
   render();
   masonry(document.querySelector<HTMLElement>("[data-feed]")!);
 </script>
 
 <style>
   h1 {
+    max-width: 22ch;
     margin: 0;
     padding: 40px 0 24px;
     font-family: var(--font-family-heading);
-    font-size: var(--font-size-h2);
-    line-height: var(--line-height-h2);
+    font-size: var(--font-size-h3);
+    line-height: var(--line-height-h3);
     font-weight: var(--font-weight-bold);
     letter-spacing: var(--letter-spacing-h1);
+    text-wrap: balance;
+  }
+
+  @media (min-width: 768px) {
+    h1 { max-width: none; font-size: var(--font-size-h2); line-height: var(--line-height-h2); }
   }
 
   @media (min-width: 1024px) {
-    h1 { font-size: var(--font-size-h1); line-height: var(--line-height-h1); }
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 280px;
+      gap: 48px;
+    }
   }
 
   .grid {
