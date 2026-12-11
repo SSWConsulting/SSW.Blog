@@ -5,8 +5,6 @@ import FeedFilters from "../components/FeedFilters.astro";
 import Pagination from "../components/Pagination.astro";
 import SourceDirectory from "../components/SourceDirectory.astro";
 import { activeSources, feed } from "../lib/feed";
-
-const counts = Object.fromEntries(activeSources.map((s) => [s.id, feed.filter((i) => i.sourceId === s.id).length]));
 ---
 
 <Base title="SSW Blog">
@@ -30,7 +28,7 @@ const counts = Object.fromEntries(activeSources.map((s) => [s.id, feed.filter((i
       <p class="visually-hidden" aria-live="polite" data-status></p>
     </section>
 
-    <SourceDirectory sources={activeSources} counts={counts} />
+    <SourceDirectory sources={activeSources} />
   </div>
 </Base>
 

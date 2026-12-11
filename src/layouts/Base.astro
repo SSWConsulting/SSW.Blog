@@ -1,7 +1,7 @@
 ---
 import "@sswconsulting/design-system/styles.css";
 import "../styles/global.css";
-import { SSWFooter } from "@sswconsulting/design-system";
+import Footer from "../components/Footer.astro";
 import Header from "../components/Header";
 import menu from "../data/menu.json";
 
@@ -39,6 +39,6 @@ const { title, description = "What SSW people are writing, recording and sharing
     <main class="page">
       <slot />
     </main>
-    <SSWFooter />
+    <Footer />
   </body>
 </html>

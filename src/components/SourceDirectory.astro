@@ -4,10 +4,9 @@ import { platformLabel, type Platform, type Source } from "../lib/feed";
 
 interface Props {
   sources: Source[];
-  counts: Record<string, number>;
 }
 
-const { sources, counts } = Astro.props;
+const { sources } = Astro.props;
 
 const groupOf: Record<Platform, string> = {
   ssw: "Originals",
@@ -38,7 +37,7 @@ const meta = (source: Source) =>
         <ul>
           {list.map((source) => (
             <li>
-              <PlatformIcon platform={source.platform} size={14} />
+              <span class="icon"><PlatformIcon platform={source.platform} size={14} /></span>
               <div class="info">
                 <a class="name" href={`?source=${source.id}`} data-source-link={source.id}>
                   {source.name}
@@ -53,7 +52,6 @@ const meta = (source: Source) =>
                       </a>
                     </>
                   )}
-                  {!counts[source.id] && " · No recent posts"}
                 </span>
               </div>
               <a class="visit" href={source.url} target="_blank" rel="noopener" title={`Visit ${source.name}`}>
@@ -119,15 +117,19 @@ const meta = (source: Source) =>
     list-style: none;
   }
 
+  /* Icon and visit link sit on the name's line, so every row reads from one baseline. */
   li {
-    display: flex;
-    align-items: center;
-    gap: 10px;
+    display: grid;
+    grid-template-columns: 16px minmax(0, 1fr) auto;
+    align-items: start;
+    column-gap: 10px;
     padding: 6px 0;
     color: var(--text-muted);
   }
 
-  .info { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+  .icon { display: grid; place-items: center; height: var(--line-height-sm); }
+
+  .info { display: flex; flex-direction: column; }
 
   .name {
     font-size: var(--font-size-sm);
@@ -154,10 +156,10 @@ const meta = (source: Source) =>
 
   .visit {
     display: grid;
-    flex: none;
     place-items: center;
     width: 28px;
     height: 28px;
+    margin-block: calc((var(--line-height-sm) - 28px) / 2);
     border-radius: 999px;
     color: var(--text-muted);
   }

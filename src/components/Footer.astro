@@ -1,0 +1,271 @@
+---
+// Mirrors the www.ssw.com.au footer (SSW.Website components/layout/footer), content from its footer JSON.
+import type { IconType } from "react-icons";
+import { FaFacebookF, FaGithub, FaInstagram, FaLinkedinIn, FaMeetup, FaTiktok, FaYoutube } from "react-icons/fa";
+import { FaBluesky, FaThreads, FaXTwitter } from "react-icons/fa6";
+import footer from "../data/footer.json";
+import { formatDate, withBase } from "../lib/feed";
+
+const icons: Record<string, IconType> = {
+  youtube: FaYoutube,
+  linkedin: FaLinkedinIn,
+  facebook: FaFacebookF,
+  xtwitter: FaXTwitter,
+  bluesky: FaBluesky,
+  instagram: FaInstagram,
+  threads: FaThreads,
+  tiktok: FaTiktok,
+  github: FaGithub,
+  meetup: FaMeetup,
+};
+
+const { socials, linkColumns, bottomBar } = footer;
+const builtAt = new Date().toISOString();
+---
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="top">
+      <img src={withBase("/images/ssw-logo-darkmode.svg")} alt="SSW" width="186" height="98" />
+      <ul class="socials">
+        {
+          socials.map((social) => {
+            const Icon = icons[social.type];
+            const label = social.title ?? `SSW on ${social.type}`;
+            return (
+              <li>
+                <a href={social.url} title={label} aria-label={label}>
+                  <Icon aria-hidden="true" />
+                </a>
+              </li>
+            );
+          })
+        }
+      </ul>
+    </div>
+
+    <hr />
+
+    <nav class="columns" aria-label="SSW">
+      {
+        linkColumns.map((column) => (
+          <details class="column">
+            <summary>{column.title}</summary>
+            <ul>
+              {column.links.map((link) => (
+                <li>
+                  <a href={link.url}>{link.label}</a>
+                </li>
+              ))}
+            </ul>
+          </details>
+        ))
+      }
+    </nav>
+
+    <div class="legal">
+      <span>&copy; {new Date().getFullYear()} {bottomBar.copyrightText}</span>
+      <ul>
+        {
+          bottomBar.links.map((link) => (
+            <li>
+              <a href={link.url}>{link.label}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+
+  <div class="deploy">
+    <div class="wrap">
+      <p>
+        This website is under{" "}
+        <a href="https://www.ssw.com.au/rules/rules-to-better-websites-deployment">continuous deployment</a>. Last
+        updated <time datetime={builtAt}>{formatDate(builtAt)}</time>.
+      </p>
+      <ul class="powered">
+        {
+          bottomBar.poweredBy.map((item) => (
+            <li>
+              <a href={item.url}>
+                <img src={withBase(item.icon)} alt="" width="16" height="16" />
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Columns are accordions on phones and always open from tablet up.
+  const wide = matchMedia("(min-width: 768px)");
+  const sync = () => document.querySelectorAll<HTMLDetailsElement>(".footer .column").forEach((d) => (d.open = wide.matches));
+  wide.addEventListener("change", sync);
+  sync();
+</script>
+
+<style>
+  /* Always dark, like www.ssw.com.au. */
+  .footer {
+    --footer-bg: #212121;
+    --footer-banner: #090909;
+    --footer-line: #374151;
+    background: var(--footer-bg);
+    color: #d1d5db;
+    font-size: var(--font-size-base);
+  }
+
+  .wrap {
+    max-width: var(--page-max);
+    margin: 0 auto;
+    padding-inline: var(--gutter);
+  }
+
+  .footer > .wrap { padding-top: 80px; }
+
+  ul { margin: 0; padding: 0; list-style: none; }
+
+  a { color: inherit; text-decoration: none; transition: color 0.15s; }
+
+  a:hover { color: #fff; }
+
+  .top {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .top img { width: 128px; height: auto; }
+
+  .socials { display: flex; flex-wrap: wrap; gap: 1px; }
+
+  .socials a {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    font-size: 24px;
+    color: #fff;
+  }
+
+  .socials a:hover { color: var(--ssw-red); }
+
+  hr { margin: 8px 0; border: 0; border-top: 1px solid var(--footer-line); }
+
+  .column { border-bottom: 1px solid var(--footer-line); }
+
+  summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 24px 0;
+    list-style: none;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #fff;
+    cursor: pointer;
+  }
+
+  summary::-webkit-details-marker { display: none; }
+
+  summary::after {
+    content: "";
+    width: 8px;
+    height: 8px;
+    margin-right: 6px;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    rotate: 45deg;
+    transition: rotate 0.2s;
+  }
+
+  .column[open] summary::after { rotate: -135deg; }
+
+  .column ul { display: grid; gap: 12px; padding-bottom: 24px; }
+
+  .legal {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 24px 0;
+    font-size: var(--font-size-sm);
+    color: #9ca3af;
+  }
+
+  .legal ul { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+
+  .legal a { text-decoration: underline; text-underline-offset: 2px; }
+
+  .deploy { background: var(--footer-banner); color: #9ca3af; font-size: var(--font-size-xs); }
+
+  .deploy .wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    padding-block: 16px;
+  }
+
+  .deploy p { margin: 0; }
+
+  .deploy time { white-space: nowrap; }
+
+  .deploy p a { text-decoration: underline; text-underline-offset: 2px; }
+
+  .powered { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+
+  .powered a {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .powered img { width: 16px; height: 16px; object-fit: contain; }
+
+  @media (min-width: 768px) {
+    .top { flex-direction: row; justify-content: space-between; align-items: flex-end; }
+
+    hr { margin: 32px 0; }
+
+    .columns {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 32px;
+      padding-bottom: 32px;
+      border-bottom: 1px solid var(--footer-line);
+    }
+
+    .column { border: 0; }
+
+    summary {
+      padding: 0 0 16px;
+      font-size: var(--font-size-lg, 18px);
+      letter-spacing: normal;
+      text-transform: none;
+      pointer-events: none;
+    }
+
+    summary::after { display: none; }
+
+    .column ul { padding: 0; }
+
+    .column a { background: linear-gradient(var(--ssw-red), var(--ssw-red)) 0 100% / 0 1px no-repeat; transition: color 0.15s, background-size 0.3s; }
+
+    .column a:hover { background-size: 100% 1px; }
+
+    .legal, .deploy .wrap { flex-direction: row; justify-content: space-between; align-items: center; }
+  }
+
+  @media (min-width: 1024px) {
+    .columns { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  }
+</style>
