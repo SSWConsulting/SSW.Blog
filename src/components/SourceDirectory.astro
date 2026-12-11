@@ -1,6 +1,6 @@
 ---
 import PlatformIcon from "./PlatformIcon.astro";
-import { platformLabel, type Platform, type Source } from "../lib/feed";
+import type { Platform, Source } from "../lib/feed";
 
 interface Props {
   sources: Source[];
@@ -17,14 +17,6 @@ const groupOf: Record<Platform, string> = {
   linkedin: "Social",
 };
 const groups = Map.groupBy(sources, (s) => groupOf[s.platform]);
-
-const meta = (source: Source) =>
-  [
-    source.platform === "ssw" ? "Original articles" : platformLabel[source.platform],
-    source.platform !== "ssw" && source.owner !== source.name && source.owner,
-  ]
-    .filter(Boolean)
-    .join(" · ");
 ---
 
 <aside class="directory" aria-labelledby="sources-heading">
@@ -37,23 +29,10 @@ const meta = (source: Source) =>
         <ul>
           {list.map((source) => (
             <li>
-              <span class="icon"><PlatformIcon platform={source.platform} size={14} /></span>
-              <div class="info">
-                <a class="name" href={`?source=${source.id}`} data-source-link={source.id}>
-                  {source.name}
-                </a>
-                <span class="meta">
-                  {meta(source)}
-                  {source.peopleUrl && (
-                    <>
-                      {" · "}
-                      <a href={source.peopleUrl} target="_blank" rel="noopener">
-                        Profile
-                      </a>
-                    </>
-                  )}
-                </span>
-              </div>
+              <PlatformIcon platform={source.platform} size={14} />
+              <a class="name" href={`?source=${source.id}`} data-source-link={source.id}>
+                {source.name}
+              </a>
               <a class="visit" href={source.url} target="_blank" rel="noopener" title={`Visit ${source.name}`}>
                 <span class="visually-hidden">Visit {source.name} (opens in a new tab)</span>
                 <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
@@ -117,21 +96,16 @@ const meta = (source: Source) =>
     list-style: none;
   }
 
-  /* Icon and visit link sit on the name's line, so every row reads from one baseline. */
   li {
-    display: grid;
-    grid-template-columns: 16px minmax(0, 1fr) auto;
-    align-items: start;
-    column-gap: 10px;
-    padding: 6px 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 0;
     color: var(--text-muted);
   }
 
-  .icon { display: grid; place-items: center; height: var(--line-height-sm); }
-
-  .info { display: flex; flex-direction: column; }
-
   .name {
+    flex: 1;
     font-size: var(--font-size-sm);
     line-height: var(--line-height-sm);
     font-weight: var(--font-weight-medium);
@@ -144,22 +118,11 @@ const meta = (source: Source) =>
 
   .name:hover, .name[aria-current="true"] { color: var(--ssw-red); }
 
-  .meta {
-    font-size: var(--font-size-xs);
-    line-height: var(--line-height-xs);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .meta a:hover { color: var(--ssw-red); }
-
   .visit {
     display: grid;
     place-items: center;
     width: 28px;
     height: 28px;
-    margin-block: calc((var(--line-height-sm) - 28px) / 2);
     border-radius: 999px;
     color: var(--text-muted);
   }
