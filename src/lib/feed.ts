@@ -35,11 +35,16 @@ export const platformLabel: Record<Platform, string> = {
   linkedin: "LinkedIn",
 };
 
-/** "original" matches items published directly on SSW Blog. */
-export const typeFilters: { value: ContentType | "all" | "original"; label: string }[] = [
+/** Each item sits in exactly one tab. Originals are articles published on SSW Blog itself. */
+export type Kind = "original" | "blog" | "video" | "social";
+
+export const kindOf = (item: FeedItem): Kind =>
+  item.type === "article" ? (isInternal(item.url) ? "original" : "blog") : item.type;
+
+export const typeFilters: { value: Kind | "all"; label: string }[] = [
   { value: "all", label: "All" },
   { value: "original", label: "Originals" },
-  { value: "article", label: "Articles" },
+  { value: "blog", label: "Team blogs" },
   { value: "video", label: "Videos" },
   { value: "social", label: "Social" },
 ];

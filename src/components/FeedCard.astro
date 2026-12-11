@@ -1,6 +1,6 @@
 ---
 import SourceTag from "./SourceTag.astro";
-import { formatDate, hostOf, isInternal, sourceById, withBase, type FeedItem } from "../lib/feed";
+import { formatDate, hostOf, isInternal, kindOf, sourceById, withBase, type FeedItem } from "../lib/feed";
 
 interface Props {
   item: FeedItem;
@@ -16,7 +16,7 @@ const linkProps = internal
   : { href: item.url, target: "_blank", rel: "noopener" };
 ---
 
-<li class="card" data-type={item.type} data-source={source.id} data-original={internal || undefined}>
+<li class="card" data-kind={kindOf(item)} data-source={source.id}>
   {item.image && <img class="media" src={withBase(item.image)} alt="" loading="lazy" decoding="async" />}
   <div class="body">
     <SourceTag platform={source.platform} />

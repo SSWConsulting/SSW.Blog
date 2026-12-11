@@ -74,8 +74,7 @@ const counts = Object.fromEntries(activeSources.map((s) => [s.id, feed.filter((i
   };
 
   const matchesSource = (card: HTMLElement, source: string) => !source || card.dataset.source === source;
-  const matchesType = (card: HTMLElement, type: string) =>
-    type === "all" || (type === "original" ? "original" in card.dataset : card.dataset.type === type);
+  const matchesType = (card: HTMLElement, type: string) => type === "all" || card.dataset.kind === type;
 
   function pageItem(state: State, page: number | null, current: number) {
     const item = document.createElement("li");
