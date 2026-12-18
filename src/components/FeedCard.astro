@@ -17,7 +17,11 @@ const linkProps = internal
 ---
 
 <li class="card" data-kind={kindOf(item)} data-source={source.id}>
-  {item.image && <img class="media" src={withBase(item.image)} alt="" loading="lazy" decoding="async" />}
+  {
+    item.image && (
+      <img class="media" src={withBase(item.image.src)} width={item.image.width} height={item.image.height} alt="" loading="lazy" decoding="async" />
+    )
+  }
   <div class="body">
     <SourceTag platform={source.platform} />
     <h3 class:list={["title", { post: !item.title, plain: !item.image }]}>
@@ -67,11 +71,11 @@ const linkProps = internal
 
   .card[hidden] { display: none; }
 
+  /* Images keep their own shape; the masonry grid absorbs the different heights. */
   .media {
     display: block;
     width: 100%;
-    aspect-ratio: 16 / 9;
-    object-fit: cover;
+    height: auto;
     background: var(--fill-weak);
   }
 

@@ -1,5 +1,5 @@
 ---
-import { typeFilters, platformLabel, type Source } from "../lib/feed";
+import { feed, kindOf, typeFilters, platformLabel, type Source } from "../lib/feed";
 
 interface Props {
   sources: Source[];
@@ -7,12 +7,14 @@ interface Props {
 
 const { sources } = Astro.props;
 const groups = Map.groupBy(sources, (s) => s.platform);
+const kinds = new Set(feed.map(kindOf));
+const tabs = typeFilters.filter((t) => t.value === "all" || kinds.has(t.value));
 ---
 
 <div class="filters">
   <nav class="segments" aria-label="Filter by type">
     {
-      typeFilters.map((t) => (
+      tabs.map((t) => (
         <a href={t.value === "all" ? "./" : `?type=${t.value}`} data-type-link={t.value}>
           {t.label}
           <span class="count" data-count={t.value} />

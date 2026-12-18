@@ -23,7 +23,7 @@ export interface FeedItem {
   url: string;
   publishedAt: string;
   author?: string;
-  image?: string;
+  image?: { src: string; width: number; height: number };
 }
 
 export const platformLabel: Record<Platform, string> = {
@@ -35,11 +35,11 @@ export const platformLabel: Record<Platform, string> = {
   linkedin: "LinkedIn",
 };
 
-/** Each item sits in exactly one tab. Originals are articles published on SSW Blog itself. */
+/** Each item sits in exactly one tab. Originals are articles SSW itself publishes. */
 export type Kind = "original" | "blog" | "video" | "social";
 
 export const kindOf = (item: FeedItem): Kind =>
-  item.type === "article" ? (isInternal(item.url) ? "original" : "blog") : item.type;
+  item.type === "article" ? (sourceById(item.sourceId).platform === "ssw" ? "original" : "blog") : item.type;
 
 export const typeFilters: { value: Kind | "all"; label: string }[] = [
   { value: "all", label: "All" },
